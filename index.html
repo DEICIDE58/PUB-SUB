@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Subscription</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Blog Post Subscription</h1>
+    <p>Subscribe to get notifications when a new blog post is published!</p>
+
+    <div class="form-container">
+      <label for="email">Enter your email to subscribe:</label>
+      <input type="email" id="email" placeholder="Your email">
+      <button id="subscribeBtn">Subscribe</button>
+    </div>
+
+    <div class="post-container">
+      <h2>New Post</h2>
+      <button id="publishBtn">Publish a new blog post</button>
+      <p id="newPost">No new posts yet...</p>
+    </div>
+
+    <div id="subscribersList">
+      <h3>Subscribers:</h3>
+      <ul id="subscribers"></ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
