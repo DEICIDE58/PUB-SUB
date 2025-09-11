@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blog Subscription (Pub-Sub Demo)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f4f4f9;
+    }
+    h1, h2 {
+      color: #333;
+    }
+    .container {
+      display: flex;
+      gap: 40px;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      flex: 1;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, textarea, button {
+      margin-top: 5px;
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      padding: 5px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .post {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+  </style>
+</head>
+<body>
+  <h1>Blog Subscription Demo (Pub-Sub)</h1>
+  <div class="container">
+    <!-- Publisher -->
+    <div class="box">
+      <h2>Publisher</h2>
+      <label for="title">Post Title:</label>
+      <input type="text" id="title" placeholder="Enter post title">
+      
+      <label for="content">Post Content:</label>
+      <textarea id="content" rows="5" placeholder="Enter post content"></textarea>
+      
+      <button id="publishBtn">Publish Post</button>
+    </div>
+
+    <!-- Subscribers -->
+    <div class="box">
+      <h2>Subscribers</h2>
+      <label for="email">Subscribe with Email:</label>
+      <input type="email" id="email" placeholder="Enter your email">
+      <button id="subscribeBtn">Subscribe</button>
+
+      <h3>Subscribed Emails:</h3>
+      <ul id="subscribers"></ul>
+    </div>
+  </div>
+
+  <!-- Blog Feed -->
+  <div class="box" style="margin-top:40px;">
+    <h2>Latest Blog Posts</h2>
+    <div id="posts"></div>
+  </div>
+
+  <script>
+    // Simple Pub-Sub class
+    class PubSub {
+      constructor() {
+        this.events = {};
+      }
+      subscribe(event, callback) {
+        if (!this.events[event]) this.events[event] = [];
+        this.events[event].push(callback);
+      }
+      publish(event, data) {
+        if (this.events[event]) {
+          this.events[event].forEach(callback => callback(data));
+        }
+      }
+    }
+
+    const pubsub = new PubSub();
+    const subscribers = [];
+
+    // Elements
+    const subscribeBtn = document.getElementById('subscribeBtn');
+    const emailInput = document.getElementById('email');
+    const publishBtn = document.getElementById('publishBtn');
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    const subscribersList = document.getElementById('subscribers');
+    const postsContainer = document.getElementById('posts');
+
+    // Update subscribers list
+    function updateSubscribersList() {
+      subscribersList.innerHTML = '';
+      subscribers.forEach(email => {
+        const li = document.createElement('li');
+        li.textContent = email;
+        subscribersList.appendChild(li);
+      });
+    }
+
+    // Display new post in the feed
+    function displayPost(post) {
+      const postDiv = document.createElement('div');
+      postDiv.className = 'post';
+      postDiv.innerHTML = `<h3>${post.title}</h3><p>${post.content}</p>`;
+      postsContainer.prepend(postDiv); // newest on top
+    }
+
+    // Subscribe functionality
+    subscribeBtn.addEventListener('click', () => {
+      const email = emailInput.value.trim();
+      if (email && !subscribers.includes(email)) {
+        subscribers.push(email);
+        pubsub.subscribe("newPost", (post) => {
+          alert(`📢 New post for ${email}!\nTitle: ${post.title}`);
+        });
+        updateSubscribersList();
+        emailInput.value = '';
+      }
+    });
+
+    // Publish functionality
+    publishBtn.addEventListener('click', () => {
+      const title = titleInput.value.trim();
+      const content = contentInput.value.trim();
+
+      if (!title || !content) {
+        alert("Please enter both a title and content!");
+        return;
+      }
+
+      const newPost = { title, content };
+      displayPost(newPost);
+      pubsub.publish("newPost", newPost);
+
+      // Clear inputs
+      titleInput.value = '';
+      contentInput.value = '';
+    });
+  </script>
+</body>
+</html>
